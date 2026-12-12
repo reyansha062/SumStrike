@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="XTLG9lxikMYpd6OU7Rgeck51SUnNTI2NEt4I1RmgEq8" />
+  <title>SumStrike — Mental Math & Brain Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.25s ease-in-out; }
+    .rotate-180-player { transform: rotate(180deg); }
+  </style>
+</head>
+<body class="bg-emerald-50/40 dark:bg-neutral-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500 selection:text-white transition-colors">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-b border-emerald-200/80 dark:border-neutral-800">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="navigateTo('hub')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-mono font-extrabold text-lg flex items-center justify-center shadow-sm transition">
+          S
+        </div>
+        <div>
+          <span class="font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white block leading-none">SUMSTRIKE</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">Emerald Brain Arena</span>
+        </div>
+      </button>
+
+      <!-- Elo Badge + Settings + Account Button -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+          <span id="nav-elo-rank">Bronze</span>
+          <span class="text-emerald-300 dark:text-emerald-700">•</span>
+          <span id="nav-elo-score" class="font-mono text-emerald-700 dark:text-emerald-400">100</span>
+        </div>
+
+        <button onclick="openSettingsModal()" title="Settings"
+          class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-neutral-800 hover:bg-emerald-50 dark:hover:bg-neutral-700 border border-emerald-200 dark:border-neutral-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs transition">
+          Settings
+        </button>
+
+        <button onclick="openGooglePicker()" id="nav-account-btn"
+          class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl bg-white dark:bg-neutral-800 hover:bg-emerald-50 dark:hover:bg-neutral-700 border border-emerald-200 dark:border-neutral-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs transition">
+          <img id="nav-avatar" src="https://placehold.co/32x32/059669/ffffff?text=G" alt="Avatar" class="w-6 h-6 rounded-full object-cover">
+          <span id="nav-username" class="max-w-[90px] sm:max-w-[120px] truncate">Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SINGLE-COLUMN CONTAINER ==================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-6 pb-20">
+
+    <!-- ==================== VIEW 1: MAIN HUB DASHBOARD ==================== -->
+    <section id="view-hub" class="space-y-6">
+
+      <!-- Google Account Login Banner -->
+      <div id="signin-banner" class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center shrink-0 text-emerald-700 dark:text-emerald-400 font-black text-base">
+            P
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Set Your Player Profile</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Save your player name, Elo rating, streak, and stats automatically on your phone.</p>
+          </div>
+        </div>
+        <button onclick="openGooglePicker()"
+          class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">
+          Save Profile
+        </button>
+      </div>
+
+      <!-- Daily Workout Progress & Quick Stats -->
+      <div class="bg-white dark:bg-neutral-900 border border-emerald-200/80 dark:border-neutral-800 rounded-2xl p-5 shadow-2xs">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Daily Brain Workout</span>
+            <h3 class="text-base sm:text-lg font-extrabold mt-0.5 dark:text-white" id="daily-goal-title">0 / 15 Problems Solved Today</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">
+              Streak: <span id="stat-streak">0</span>d
+            </span>
+            <button onclick="navigateTo('analytics')" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-neutral-800 hover:bg-emerald-50 dark:hover:bg-neutral-700 text-slate-700 dark:text-slate-200 hover:text-emerald-800 text-xs font-bold transition">
+              Rank &amp; Stats
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-emerald-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+          <div id="daily-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Arena Game Modes List -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Select Training Mode</h2>
+          <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Zero-lag auto-submit</span>
+        </div>
+
+        <!-- Mode 1: 1v1 Live Speed Duel -->
+        <button onclick="startDuel()"
+          class="w-full text-left bg-white dark:bg-neutral-900 hover:border-emerald-500 border border-emerald-200/90 dark:border-neutral-800 rounded-2xl p-5 shadow-2xs hover:shadow-md transition group flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider">Ranked 1v1</span>
+              <span class="text-xs font-semibold text-slate-400">60s Sprint + Power-Ups</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">1v1 Live Speed Math Duel</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Race an Elo-matched rival with Freeze, 2× Points, and Auto-Solve power-ups.</p>
+          </div>
+          <span class="shrink-0 w-10 h-10 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white flex items-center justify-center font-bold transition">→</span>
+        </button>
+
+        <!-- Mode 2: Local 2-Player Split-Screen -->
+        <button onclick="startSplitScreen()"
+          class="w-full text-left bg-white dark:bg-neutral-900 hover:border-emerald-500 border border-emerald-200/90 dark:border-neutral-800 rounded-2xl p-5 shadow-2xs hover:shadow-md transition group flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 text-[10px] font-extrabold uppercase tracking-wider">2-Player Pass</span>
+              <span class="text-xs font-semibold text-slate-400">Same Device</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">Head-to-Head Split-Screen Duel</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Face a friend on one phone or tablet with opposing keypads.</p>
+          </div>
+          <span class="shrink-0 w-10 h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 group-hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 group-hover:text-white flex items-center justify-center font-bold transition">→</span>
+        </button>
+
+        <!-- Mode 3: Cross-Math Grid Puzzle -->
+        <button onclick="startCrossMath('medium')"
+          class="w-full text-left bg-white dark:bg-neutral-900 hover:border-emerald-500 border border-emerald-200/90 dark:border-neutral-800 rounded-2xl p-5 shadow-2xs hover:shadow-md transition group flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-lime-100 dark:bg-lime-950 text-lime-800 dark:text-lime-300 text-[10px] font-extrabold uppercase tracking-wider">Logic Grid</span>
+              <span class="text-xs font-semibold text-slate-400">Daily Puzzle</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">Cross-Math Equation Grid</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Place number tiles into intersecting horizontal and vertical equations.</p>
+          </div>
+          <span class="shrink-0 w-10 h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 group-hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 group-hover:text-white flex items-center justify-center font-bold transition">→</span>
+        </button>
+
+        <!-- Mode 4 & 5 Compact Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="startEq24()"
+            class="text-left bg-white dark:bg-neutral-900 hover:border-emerald-500 border border-emerald-200/90 dark:border-neutral-800 rounded-2xl p-5 shadow-2xs hover:shadow-md transition group">
+            <span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Card Tactics</span>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 mt-2 transition">Equation 24 Rush</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Combine 4 number cards with +, −, ×, ÷ to make 24.</p>
+          </button>
+
+          <button onclick="startMemoryMatrix()"
+            class="text-left bg-white dark:bg-neutral-900 hover:border-emerald-500 border border-emerald-200/90 dark:border-neutral-800 rounded-2xl p-5 shadow-2xs hover:shadow-md transition group">
+            <span class="px-2 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300 text-[10px] font-extrabold uppercase tracking-wider">Visual Recall</span>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 mt-2 transition">Memory Matrix</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Memorize flashing numbers and tap them in ascending order.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 1V1 LIVE SPEED DUEL ==================== -->
+    <section id="view-duel" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button onclick="exitGameToHub()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-neutral-800 transition">
+          ← Back
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="duel-streak-badge" class="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">Streak: 0</span>
+          <span id="duel-timer" class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white font-mono text-sm font-extrabold">60s</span>
+        </div>
+      </div>
+
+      <!-- Live Tug-of-War Score Bar + Tactical Power-Ups -->
+      <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-2xl p-4 shadow-2xs">
+        <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+          <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+            <span>YOU</span>
+            <span id="duel-p1-score" class="font-mono text-lg">0</span>
+            <span id="duel-mult-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-black">2× FRENZY</span>
+          </div>
+          <span id="duel-freeze-label" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Tug of War</span>
+          <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400">
+            <span id="duel-bot-score" class="font-mono text-lg">0</span>
+            <span id="duel-bot-name">BOT (1200)</span>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-rose-500 rounded-full overflow-hidden flex">
+          <div id="duel-tug-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 50%"></div>
+        </div>
+
+        <!-- Arena Power-Ups -->
+        <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-emerald-100 dark:border-neutral-800">
+          <button id="pwr-freeze" onclick="useDuelPowerup('freeze')" class="py-1.5 px-2 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800 text-cyan-800 dark:text-cyan-300 text-[11px] font-extrabold transition hover:bg-cyan-100 dark:hover:bg-cyan-900/60">
+            ❄️ Freeze Bot
+          </button>
+          <button id="pwr-double" onclick="useDuelPowerup('double')" class="py-1.5 px-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-[11px] font-extrabold transition hover:bg-amber-100 dark:hover:bg-amber-900/60">
+            ⚡ 2× Points
+          </button>
+          <button id="pwr-skip" onclick="useDuelPowerup('skip')" class="py-1.5 px-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-extrabold transition hover:bg-emerald-100 dark:hover:bg-emerald-900/60">
+            ⏭️ Auto-Solve
+          </button>
+        </div>
+      </div>
+
+      <!-- Problem Display Card -->
+      <div id="duel-card" class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl p-8 text-center shadow-2xs">
+        <div id="duel-op-tag" class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 mb-2">MULTIPLICATION</div>
+        <div id="duel-question" class="font-mono text-4xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white my-4">
+          14 × 8
+        </div>
+        <div class="inline-flex items-center justify-center min-w-[140px] h-14 px-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/60 border-2 border-emerald-500 font-mono text-3xl font-extrabold text-emerald-700 dark:text-emerald-300">
+          <span id="duel-input-display">?</span>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-3">Auto-submits immediately when the correct digits are entered</p>
+      </div>
+
+      <!-- On-Screen Touch Numpad -->
+      <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto pt-1">
+        <button onclick="duelKey('1')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">1</button>
+        <button onclick="duelKey('2')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">2</button>
+        <button onclick="duelKey('3')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">3</button>
+        <button onclick="duelKey('4')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">4</button>
+        <button onclick="duelKey('5')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">5</button>
+        <button onclick="duelKey('6')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">6</button>
+        <button onclick="duelKey('7')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">7</button>
+        <button onclick="duelKey('8')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">8</button>
+        <button onclick="duelKey('9')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">9</button>
+        <button onclick="duelKey('C')" class="h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-sm font-extrabold active:scale-95 transition">CLR</button>
+        <button onclick="duelKey('0')" class="h-14 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 font-mono text-xl font-extrabold text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-neutral-800 active:scale-95 transition">0</button>
+        <button onclick="duelKey('DEL')" class="h-14 rounded-2xl bg-slate-100 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 text-slate-800 dark:text-slate-100 text-sm font-extrabold active:scale-95 transition">⌫</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LOCAL 2-PLAYER SPLIT-SCREEN ==================== -->
+    <section id="view-split" class="hidden space-y-3">
+      <!-- Player 2 Half (Rotated 180deg for opposing player) -->
+      <div class="rotate-180-player bg-white dark:bg-neutral-900 border-2 border-rose-400 dark:border-rose-500 rounded-3xl p-4 shadow-2xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 uppercase">Player 2 (Top)</span>
+          <span class="font-mono text-lg font-black text-rose-600 dark:text-rose-400" id="split-p2-score">0</span>
+        </div>
+        <div class="text-center my-2">
+          <div id="split-p2-q" class="font-mono text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">12 + 19</div>
+          <div id="split-p2-in" class="font-mono text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">?</div>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5 mt-2">
+          <button onclick="splitKey(2,'1')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">1</button>
+          <button onclick="splitKey(2,'2')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">2</button>
+          <button onclick="splitKey(2,'3')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">3</button>
+          <button onclick="splitKey(2,'4')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">4</button>
+          <button onclick="splitKey(2,'5')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">5</button>
+          <button onclick="splitKey(2,'C')" class="h-10 rounded-xl bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-xs font-extrabold">CLR</button>
+          <button onclick="splitKey(2,'6')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">6</button>
+          <button onclick="splitKey(2,'7')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">7</button>
+          <button onclick="splitKey(2,'8')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">8</button>
+          <button onclick="splitKey(2,'9')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">9</button>
+          <button onclick="splitKey(2,'0')" class="h-10 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">0</button>
+          <button onclick="splitKey(2,'DEL')" class="h-10 rounded-xl bg-slate-200 dark:bg-neutral-700 text-slate-900 dark:text-white text-xs font-extrabold">⌫</button>
+        </div>
+      </div>
+
+      <!-- Center Divider & Timer -->
+      <div class="flex items-center justify-between px-4 py-2 rounded-2xl bg-slate-900 dark:bg-neutral-800 text-white">
+        <button onclick="exitGameToHub()" class="text-xs font-bold text-slate-300 hover:text-white">Exit</button>
+        <span class="font-mono text-sm font-black text-emerald-400" id="split-timer">45s</span>
+        <span class="text-[11px] font-bold text-slate-400">First to highest score</span>
+      </div>
+
+      <!-- Player 1 Half -->
+      <div class="bg-white dark:bg-neutral-900 border-2 border-emerald-500 rounded-3xl p-4 shadow-2xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 uppercase">Player 1 (Bottom)</span>
+          <span class="font-mono text-lg font-black text-emerald-700 dark:text-emerald-400" id="split-p1-score">0</span>
+        </div>
+        <div class="text-center my-2">
+          <div id="split-p1-q" class="font-mono text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">12 + 19</div>
+          <div id="split-p1-in" class="font-mono text-xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">?</div>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5 mt-2">
+          <button onclick="splitKey(1,'1')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">1</button>
+          <button onclick="splitKey(1,'2')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">2</button>
+          <button onclick="splitKey(1,'3')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">3</button>
+          <button onclick="splitKey(1,'4')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">4</button>
+          <button onclick="splitKey(1,'5')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">5</button>
+          <button onclick="splitKey(1,'C')" class="h-10 rounded-xl bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-xs font-extrabold">CLR</button>
+          <button onclick="splitKey(1,'6')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">6</button>
+          <button onclick="splitKey(1,'7')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">7</button>
+          <button onclick="splitKey(1,'8')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">8</button>
+          <button onclick="splitKey(1,'9')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">9</button>
+          <button onclick="splitKey(1,'0')" class="h-10 rounded-xl bg-emerald-50 dark:bg-neutral-800 text-slate-900 dark:text-white font-mono font-bold">0</button>
+          <button onclick="splitKey(1,'DEL')" class="h-10 rounded-xl bg-slate-200 dark:bg-neutral-700 text-slate-900 dark:text-white text-xs font-extrabold">⌫</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CROSS-MATH GRID PUZZLE ==================== -->
+    <section id="view-cross" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button onclick="exitGameToHub()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-neutral-800 transition">
+          ← Back
+        </button>
+        <div class="flex items-center gap-1.5 bg-white dark:bg-neutral-900 p-1 rounded-xl border border-emerald-200 dark:border-neutral-800">
+          <button onclick="startCrossMath('easy')" id="cm-diff-easy" class="px-2.5 py-1 rounded-lg text-xs font-bold">Easy</button>
+          <button onclick="startCrossMath('medium')" id="cm-diff-medium" class="px-2.5 py-1 rounded-lg text-xs font-bold">Medium</button>
+          <button onclick="startCrossMath('hard')" id="cm-diff-hard" class="px-2.5 py-1 rounded-lg text-xs font-bold">Hard</button>
+        </div>
+        <button onclick="giveCrossMathHint()" class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-extrabold">
+          Hint
+        </button>
+      </div>
+
+      <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl p-5 sm:p-6 shadow-2xs">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-4">
+          <span>Tap an empty slot, then pick a tile below</span>
+          <span id="cm-timer" class="font-mono text-emerald-700 dark:text-emerald-400 font-extrabold">00:00</span>
+        </div>
+
+        <!-- 5x5 Intersecting Equation Grid -->
+        <div id="cm-grid" class="grid grid-cols-5 gap-2 max-w-[340px] mx-auto"></div>
+
+        <!-- Number Bank -->
+        <div class="mt-6 pt-5 border-t border-emerald-100 dark:border-neutral-800">
+          <div class="text-xs font-bold text-slate-400 text-center mb-3">Available Number Tiles</div>
+          <div id="cm-bank" class="flex flex-wrap justify-center gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: EQUATION 24 RUSH ==================== -->
+    <section id="view-eq24" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <button onclick="exitGameToHub()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-neutral-800 transition">
+          ← Back
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">Solved: <span id="eq24-solved">0</span></span>
+          <span id="eq24-timer" class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white font-mono text-sm font-extrabold">30s</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl p-6 text-center shadow-2xs space-y-5">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">Target Number</span>
+          <div class="font-mono text-5xl font-black text-slate-900 dark:text-white mt-1">24</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Select a card, pick an operator, then pick a second card to merge them.</p>
+        </div>
+
+        <!-- 4 Dynamic Number Cards -->
+        <div id="eq24-cards" class="grid grid-cols-4 gap-3 max-w-sm mx-auto"></div>
+
+        <!-- Operator Bar -->
+        <div class="flex justify-center gap-3">
+          <button onclick="selectEq24Op('+')" id="op-btn-+" class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-neutral-800 border border-emerald-200 dark:border-neutral-700 text-slate-900 dark:text-white font-mono text-xl font-black hover:border-emerald-500 transition">+</button>
+          <button onclick="selectEq24Op('-')" id="op-btn--" class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-neutral-800 border border-emerald-200 dark:border-neutral-700 text-slate-900 dark:text-white font-mono text-xl font-black hover:border-emerald-500 transition">−</button>
+          <button onclick="selectEq24Op('*')" id="op-btn-*" class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-neutral-800 border border-emerald-200 dark:border-neutral-700 text-slate-900 dark:text-white font-mono text-xl font-black hover:border-emerald-500 transition">×</button>
+          <button onclick="selectEq24Op('/')" id="op-btn-/" class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-neutral-800 border border-emerald-200 dark:border-neutral-700 text-slate-900 dark:text-white font-mono text-xl font-black hover:border-emerald-500 transition">÷</button>
+        </div>
+
+        <div class="flex justify-center gap-2.5 pt-2">
+          <button onclick="resetEq24Hand()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-800 dark:text-slate-100 text-xs font-bold hover:bg-slate-200 dark:hover:bg-neutral-700 transition">Undo / Reset Cards</button>
+          <button onclick="showEq24Hint()" class="px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold">Show Solution</button>
+          <button onclick="nextEq24Hand()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">New Hand</button>
+        </div>
+        <div id="eq24-hint-text" class="hidden font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 py-2 px-3 rounded-xl"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: MEMORY MATRIX FLASH GRID ==================== -->
+    <section id="view-memory" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <button onclick="exitGameToHub()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-neutral-800 transition">
+          ← Back
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">Level <span id="mem-level">1</span></span>
+          <span class="px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 text-slate-800 dark:text-slate-100 text-xs font-extrabold">Lives: <span id="mem-lives">3</span></span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl p-6 text-center shadow-2xs">
+        <h3 id="mem-status" class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 mb-4">Memorize the numbers...</h3>
+        <div id="mem-grid" class="grid grid-cols-3 gap-2.5 max-w-[300px] mx-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: SPEED ANALYTICS & LEADERBOARD ==================== -->
+    <section id="view-analytics" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <button onclick="exitGameToHub()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 text-xs font-bold hover:bg-emerald-50 transition">
+          ← Back
+        </button>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Performance &amp; Rankings</span>
+      </div>
+
+      <!-- Operation Speed Breakdown -->
+      <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl p-5 shadow-2xs space-y-4">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Reaction Speed by Operation</h3>
+        <div id="analytics-bars" class="space-y-3"></div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl p-5 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Arena Leaderboard</h3>
+          <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Live Elo Standings</span>
+        </div>
+        <div id="leaderboard-list" class="divide-y divide-emerald-100 dark:divide-neutral-800"></div>
+      </div>
+    </section>
+
+    <!-- ==================== CREATOR FOOTER ==================== -->
+    <footer class="mt-10 pt-5 border-t border-emerald-200/70 dark:border-neutral-800 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1">
+      <div>
+        Made by
+        <a href="https://github.com/reyansha062" target="_blank" rel="noopener noreferrer"
+          class="font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+          reyansha062
+        </a>
+        on GitHub
+      </div>
+      <div>
+        Any issue? Mail
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=reyansha062@gmail.com&su=SumStrike%20Issue" target="_blank" rel="noopener noreferrer"
+          onclick="copySupportEmail()"
+          class="font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+          reyansha062@gmail.com
+        </a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ==================== SETTINGS MODAL (BLACK / WHITE THEME) ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Preferences</span>
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">Appearance Theme</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Choose between Black (Dark) or White (Light) mode.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="theme-btn-white" onclick="setAppTheme('white')"
+          class="p-4 rounded-2xl border-2 text-left transition flex flex-col gap-2">
+          <div class="w-8 h-8 rounded-full bg-white border border-slate-300 shadow-2xs"></div>
+          <div>
+            <div class="text-sm font-extrabold">White</div>
+            <div class="text-[11px] text-slate-500">Clean Light Mode</div>
+          </div>
+        </button>
+
+        <button id="theme-btn-black" onclick="setAppTheme('black')"
+          class="p-4 rounded-2xl border-2 text-left transition flex flex-col gap-2">
+          <div class="w-8 h-8 rounded-full bg-neutral-950 border border-neutral-700 shadow-2xs"></div>
+          <div>
+            <div class="text-sm font-extrabold">Black</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Sleek Dark Mode</div>
+          </div>
+        </button>
+      </div>
+
+      <button onclick="closeSettingsModal()"
+        class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== PLAYER PROFILE MODAL ==================== -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3.5">
+        <img id="modal-avatar" src="https://placehold.co/48x48/059669/ffffff?text=G" alt="User Avatar" class="w-12 h-12 rounded-2xl object-cover border border-emerald-200">
+        <div class="min-w-0">
+          <h3 id="modal-user-name" class="text-base font-extrabold truncate text-slate-900 dark:text-white">Guest Player</h3>
+          <p id="modal-user-email" class="text-xs text-slate-500 dark:text-slate-400 truncate">Saved automatically on this device</p>
+          <span id="modal-user-id" class="inline-block mt-1 font-mono text-[10px] text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">Local Device Storage Active</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center bg-emerald-50/70 dark:bg-neutral-800 p-3 rounded-2xl border border-emerald-200/80 dark:border-neutral-700">
+        <div>
+          <div id="modal-elo" class="font-mono text-base font-black text-emerald-700 dark:text-emerald-400">100</div>
+          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Elo Rating</div>
+        </div>
+        <div>
+          <div id="modal-wins" class="font-mono text-base font-black text-slate-800 dark:text-white">0</div>
+          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Duel Wins</div>
+        </div>
+        <div>
+          <div id="modal-solved" class="font-mono text-base font-black text-slate-800 dark:text-white">0</div>
+          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Solved</div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <!-- One-Tap Local Device Profile Form -->
+        <div id="google-chooser-box" class="p-4 rounded-2xl bg-emerald-50/60 dark:bg-neutral-800 border border-emerald-200 dark:border-neutral-700 space-y-2.5 text-left">
+          <div class="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">Select Device &amp; Player Details</div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="device-btn-mobile" onclick="selectDeviceType('mobile')"
+              class="py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+              <span>📱 Mobile</span>
+            </button>
+            <button type="button" id="device-btn-laptop" onclick="selectDeviceType('laptop')"
+              class="py-2.5 px-3 rounded-xl border-2 border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-700 dark:text-slate-300 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+              <span>💻 Laptop</span>
+            </button>
+          </div>
+
+          <input type="text" id="google-custom-name" placeholder="Enter your name (e.g., Aarav)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+          <input type="tel" id="google-custom-phone" placeholder="Enter mobile / phone number (e.g., +91 9876543210)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+          <button id="save-profile-btn" onclick="saveInstantProfile()"
+            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-2">
+            <span>Save to Device</span>
+          </button>
+        </div>
+
+        <button id="modal-signout-btn" onclick="signOutGoogle()"
+          class="hidden w-full py-3 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs sm:text-sm font-bold transition">
+          Reset to Guest Player
+        </button>
+
+        <button onclick="closeAccountModal()"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MATCH RESULT MODAL ==================== -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-neutral-800 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl space-y-4">
+      <div id="res-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+        Victory
+      </div>
+      <h2 id="res-title" class="text-2xl font-black text-slate-900 dark:text-white">Match Complete</h2>
+      <p id="res-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">You outscored the opponent!</p>
+
+      <div class="grid grid-cols-2 gap-3 bg-emerald-50/70 dark:bg-neutral-800 p-4 rounded-2xl border border-emerald-200 dark:border-neutral-700">
+        <div>
+          <div id="res-stat-1-val" class="font-mono text-xl font-black text-emerald-700 dark:text-emerald-400">+18</div>
+          <div id="res-stat-1-lbl" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Elo Change</div>
+        </div>
+        <div>
+          <div id="res-stat-2-val" class="font-mono text-xl font-black text-slate-900 dark:text-white">1.4s</div>
+          <div id="res-stat-2-lbl" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Avg Speed</div>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeResultAndHub()" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold transition">
+          Main Hub
+        </button>
+        <button id="res-again-btn" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+          Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-emerald-950 text-white text-xs font-bold shadow-lg border border-emerald-700"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * SUMSTRIKE — SILENT EMERALD ARENA + LOCAL PROFILE + 5 BRAIN MODES
+     * ============================================================================
+     */
+    const LOCAL_PROFILE_KEY = 'matiks_emerald_profile_v1';
+
+    const DEFAULT_PROFILE = {
+      displayName: 'Guest Player',
+      deviceType: '',
+      phone: '',
+      email: '',
+      photoURL: 'https://placehold.co/48x48/059669/ffffff?text=G',
+      isGoogleSignedIn: false,
+      theme: 'white',
+      elo: 100,
+      duelWins: 0,
+      duelLosses: 0,
+      totalSolved: 0,
+      dailySolved: 0,
+      streak: 0,
+      lastActiveDate: new Date().toDateString(),
+      opStats: {
+        ADD: { count: 0, totalMs: 0 },
+        SUB: { count: 0, totalMs: 0 },
+        MUL: { count: 0, totalMs: 0 },
+        DIV: { count: 0, totalMs: 0 },
+        PCT: { count: 0, totalMs: 0 }
+      }
+    };
+
+    const BOT_LEADERBOARD = [
+      { id: 'bot_1', displayName: 'EulerPrime', elo: 950, duelWins: 92, streak: 19 },
+      { id: 'bot_2', displayName: 'GaussBlitz', elo: 720, duelWins: 64, streak: 11 },
+      { id: 'bot_3', displayName: 'RiemannRush', elo: 510, duelWins: 41, streak: 7 },
+      { id: 'bot_4', displayName: 'Aarav_99', elo: 320, duelWins: 25, streak: 4 },
+      { id: 'bot_5', displayName: 'QuickCalc', elo: 180, duelWins: 12, streak: 2 }
+    ];
+
+    let profile = loadLocalProfile();
+    let activeTimers = [];
+
+    function loadLocalProfile() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PROFILE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+        const parsed = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROFILE)), JSON.parse(raw));
+        const today = new Date().toDateString();
+        if (parsed.lastActiveDate !== today) {
+          const yesterday = new Date(Date.now() - 86400000).toDateString();
+          if (parsed.lastActiveDate !== yesterday) parsed.streak = 0;
+          parsed.dailySolved = 0;
+          parsed.lastActiveDate = today;
+        }
+        return parsed;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+      }
+    }
+
+    function saveLocalProfile() {
+      try {
+        localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile));
+      } catch (e) {
+        // Ignore storage errors in restricted frames
+      }
+      refreshDashboardUI();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function copySupportEmail() {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = 'reyansha062@gmail.com';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Opening Gmail & copied reyansha062@gmail.com');
+      } catch (e) {
+        // Ignore clipboard restrictions
+      }
+    }
+
+    function getEloDivision(elo) {
+      if (elo >= 1000) return 'Grandmaster';
+      if (elo >= 700) return 'Diamond';
+      if (elo >= 450) return 'Gold';
+      if (elo >= 250) return 'Silver';
+      return 'Bronze';
+    }
+
+    function applyTheme(theme) {
+      const isBlack = theme === 'black';
+      document.documentElement.classList.toggle('dark', isBlack);
+      const whiteBtn = document.getElementById('theme-btn-white');
+      const blackBtn = document.getElementById('theme-btn-black');
+      if (whiteBtn && blackBtn) {
+        whiteBtn.className = !isBlack
+          ? 'p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-slate-900 text-left transition flex flex-col gap-2 shadow-2xs'
+          : 'p-4 rounded-2xl border-2 border-neutral-700 bg-neutral-800/60 text-slate-200 text-left transition flex flex-col gap-2 hover:border-emerald-500';
+        blackBtn.className = isBlack
+          ? 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-950/60 text-white text-left transition flex flex-col gap-2 shadow-2xs'
+          : 'p-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-900 text-left transition flex flex-col gap-2 hover:border-emerald-500';
+      }
+    }
+
+    function setAppTheme(theme) {
+      profile.theme = theme;
+      applyTheme(theme);
+      saveLocalProfile();
+      showToast(theme === 'black' ? 'Switched to Black theme' : 'Switched to White theme');
+    }
+
+    function openSettingsModal() {
+      applyTheme(profile.theme || 'white');
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function openAccountModal() {
+      refreshAccountModalUI();
+      document.getElementById('account-modal').classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('account-modal').classList.add('hidden');
+    }
+
+    let selectedDeviceChoice = profile.deviceType || 'mobile';
+
+    function selectDeviceType(type) {
+      selectedDeviceChoice = type;
+      const mobBtn = document.getElementById('device-btn-mobile');
+      const lapBtn = document.getElementById('device-btn-laptop');
+      if (!mobBtn || !lapBtn) return;
+
+      const activeCls = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+      const inactiveCls = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-700 dark:text-slate-300 text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+
+      mobBtn.className = type === 'mobile' ? activeCls : inactiveCls;
+      lapBtn.className = type === 'laptop' ? activeCls : inactiveCls;
+    }
+
+    function openGooglePicker() {
+      openAccountModal();
+      selectDeviceType(profile.deviceType || 'mobile');
+      const nameInput = document.getElementById('google-custom-name');
+      const phoneInput = document.getElementById('google-custom-phone');
+      if (nameInput) {
+        nameInput.value = profile.isGoogleSignedIn ? profile.displayName : '';
+        setTimeout(() => nameInput.focus(), 50);
+      }
+      if (phoneInput) {
+        phoneInput.value = profile.phone || '';
+      }
+    }
+
+    function saveInstantProfile() {
+      const rawName = document.getElementById('google-custom-name').value.trim();
+      const rawPhone = document.getElementById('google-custom-phone').value.trim();
+      if (!rawName) {
+        showToast('Please enter your player name');
+        return;
+      }
+      if (!rawPhone || rawPhone.replace(/\D/g, '').length < 7) {
+        showToast('Please enter a valid mobile / phone number');
+        return;
+      }
+
+      const initial = rawName.charAt(0).toUpperCase();
+      profile.displayName = rawName;
+      profile.deviceType = selectedDeviceChoice || 'mobile';
+      profile.phone = rawPhone;
+      profile.email = rawPhone;
+      profile.photoURL = `https://placehold.co/48x48/059669/ffffff?text=${encodeURIComponent(initial)}`;
+      profile.isGoogleSignedIn = true;
+
+      saveLocalProfile();
+      refreshAccountModalUI();
+      closeAccountModal();
+      showToast(`Saved (${profile.deviceType === 'laptop' ? 'Laptop' : 'Mobile'}): ${profile.displayName}`);
+    }
+
+    function signOutGoogle() {
+      profile.isGoogleSignedIn = false;
+      profile.displayName = 'Guest Player';
+      profile.deviceType = '';
+      profile.phone = '';
+      profile.email = '';
+      profile.photoURL = 'https://placehold.co/48x48/059669/ffffff?text=G';
+      saveLocalProfile();
+      refreshAccountModalUI();
+      showToast('Reset to Guest Player');
+    }
+
+    function refreshAccountModalUI() {
+      const isSaved = Boolean(profile.isGoogleSignedIn);
+      const deviceLabel = profile.deviceType === 'laptop' ? 'Laptop' : 'Mobile';
+      document.getElementById('modal-avatar').src = profile.photoURL;
+      document.getElementById('modal-user-name').textContent = profile.displayName;
+      document.getElementById('modal-user-email').textContent = profile.phone ? `${deviceLabel} • ${profile.phone}` : 'Progress saved automatically on this device';
+      document.getElementById('modal-user-id').textContent = isSaved ? `${deviceLabel} Profile Active` : 'Playing as Guest';
+      document.getElementById('modal-elo').textContent = profile.elo;
+      document.getElementById('modal-wins').textContent = profile.duelWins;
+      document.getElementById('modal-solved').textContent = profile.totalSolved;
+
+      document.getElementById('google-chooser-box').classList.remove('hidden');
+      document.getElementById('modal-signout-btn').classList.toggle('hidden', !isSaved);
+    }
+
+    function refreshDashboardUI() {
+      document.getElementById('nav-elo-rank').textContent = getEloDivision(profile.elo);
+      document.getElementById('nav-elo-score').textContent = profile.elo;
+      document.getElementById('nav-avatar').src = profile.photoURL;
+      document.getElementById('nav-username').textContent = profile.isGoogleSignedIn ? profile.displayName : 'Profile';
+
+      document.getElementById('signin-banner').classList.toggle('hidden', Boolean(profile.isGoogleSignedIn));
+
+      const goal = 15;
+      const pct = Math.min(100, Math.round((profile.dailySolved / goal) * 100));
+      document.getElementById('daily-goal-title').textContent = `${profile.dailySolved} / ${goal} Problems Solved Today`;
+      document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+      document.getElementById('stat-streak').textContent = profile.streak;
+    }
+
+    /**
+     * ============================================================================
+     * NAVIGATION & TIMER CLEANUP
+     * ============================================================================
+     */
+    function clearAllTimers() {
+      activeTimers.forEach(t => {
+        clearInterval(t);
+        clearTimeout(t);
+      });
+      activeTimers = [];
+    }
+
+    function navigateTo(viewId) {
+      clearAllTimers();
+      const views = ['hub', 'duel', 'split', 'cross', 'eq24', 'memory', 'analytics'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewId);
+      });
+      if (viewId === 'analytics') renderAnalyticsAndLeaderboard();
+      if (viewId === 'hub') refreshDashboardUI();
+    }
+
+    function exitGameToHub() {
+      navigateTo('hub');
+    }
+
+    function recordSolvedProblem(op, reactionMs) {
+      profile.totalSolved++;
+      profile.dailySolved++;
+      if (profile.dailySolved === 1 && profile.streak === 0) {
+        profile.streak = 1;
+      }
+      if (op && profile.opStats[op]) {
+        profile.opStats[op].count++;
+        profile.opStats[op].totalMs += Math.min(15000, reactionMs);
+      }
+      saveLocalProfile();
+    }
+
+    /**
+     * ============================================================================
+     * ARITHMETIC GENERATOR
+     * ============================================================================
+     */
+    function generateMathProblem(elo = 100) {
+      const types = elo >= 450
+        ? ['ADD', 'SUB', 'MUL', 'DIV', 'PCT']
+        : ['ADD', 'SUB', 'MUL', 'DIV'];
+      const op = types[Math.floor(Math.random() * types.length)];
+
+      if (op === 'ADD') {
+        const a = 18 + Math.floor(Math.random() * 85);
+        const b = 15 + Math.floor(Math.random() * 85);
+        return { op: 'ADD', label: 'ADDITION', text: `${a} + ${b}`, answer: String(a + b) };
+      }
+      if (op === 'SUB') {
+        const a = 45 + Math.floor(Math.random() * 95);
+        const b = 12 + Math.floor(Math.random() * (a - 15));
+        return { op: 'SUB', label: 'SUBTRACTION', text: `${a} − ${b}`, answer: String(a - b) };
+      }
+      if (op === 'MUL') {
+        const a = 6 + Math.floor(Math.random() * 14);
+        const b = 7 + Math.floor(Math.random() * 16);
+        return { op: 'MUL', label: 'MULTIPLICATION', text: `${a} × ${b}`, answer: String(a * b) };
+      }
+      if (op === 'DIV') {
+        const b = 4 + Math.floor(Math.random() * 11);
+        const ans = 5 + Math.floor(Math.random() * 14);
+        return { op: 'DIV', label: 'DIVISION', text: `${b * ans} ÷ ${b}`, answer: String(ans) };
+      }
+      const pcts = [10, 20, 25, 50];
+      const p = pcts[Math.floor(Math.random() * pcts.length)];
+      const base = (2 + Math.floor(Math.random() * 12)) * 20;
+      return { op: 'PCT', label: 'PERCENTAGE', text: `${p}% of ${base}`, answer: String((p / 100) * base) };
+    }
+
+    /**
+     * ============================================================================
+     * MODE 1: 1V1 LIVE SPEED MATH DUEL
+     * ============================================================================
+     */
+    let duelState = null;
+
+    function startDuel() {
+      navigateTo('duel');
+      const botNames = ['EulerBot', 'GaussAI', 'PrimeSolver', 'QuickSigma', 'Vector9'];
+      const botName = botNames[Math.floor(Math.random() * botNames.length)];
+      const botElo = Math.max(80, profile.elo + Math.floor((Math.random() - 0.45) * 80));
+
+      duelState = {
+        p1Score: 0,
+        botScore: 0,
+        botName,
+        botElo,
+        streak: 0,
+        maxStreak: 0,
+        timeLeft: 60,
+        typed: '',
+        currentProblem: null,
+        problemStartTime: performance.now(),
+        botFrozenUntil: 0,
+        doublePointsUntil: 0,
+        powerups: { freeze: true, double: true, skip: true },
+        reactionSamples: []
+      };
+
+      document.getElementById('duel-p1-score').textContent = '0';
+      document.getElementById('duel-bot-score').textContent = '0';
+      document.getElementById('duel-bot-name').textContent = `${botName} (${botElo})`;
+      document.getElementById('duel-timer').textContent = '60s';
+      document.getElementById('duel-streak-badge').textContent = 'Streak: 0';
+      document.getElementById('duel-tug-bar').style.width = '50%';
+      document.getElementById('duel-mult-badge').classList.add('hidden');
+      document.getElementById('duel-freeze-label').textContent = 'Tug of War';
+
+      ['freeze', 'double', 'skip'].forEach(p => {
+        const btn = document.getElementById(`pwr-${p}`);
+        btn.disabled = false;
+        btn.classList.remove('opacity-40', 'cursor-not-allowed');
+      });
+
+      nextDuelProblem();
+
+      const matchTimer = setInterval(() => {
+        duelState.timeLeft--;
+        document.getElementById('duel-timer').textContent = `${duelState.timeLeft}s`;
+        const now = performance.now();
+        document.getElementById('duel-mult-badge').classList.toggle('hidden', now >= duelState.doublePointsUntil);
+        document.getElementById('duel-freeze-label').textContent = now < duelState.botFrozenUntil ? '❄️ BOT FROZEN' : 'Tug of War';
+        if (duelState.timeLeft <= 0) finishDuelMatch();
+      }, 1000);
+      activeTimers.push(matchTimer);
+
+      const scheduleBotSolve = () => {
+        if (!duelState || duelState.timeLeft <= 0) return;
+        const baseDelay = Math.max(1650, 4300 - Math.max(0, botElo - 100) * 2.5);
+        const delay = baseDelay * (0.75 + Math.random() * 0.5);
+        const tid = setTimeout(() => {
+          if (!duelState || duelState.timeLeft <= 0) return;
+          if (performance.now() >= duelState.botFrozenUntil) {
+            duelState.botScore++;
+            document.getElementById('duel-bot-score').textContent = duelState.botScore;
+            updateDuelTugBar();
+          }
+          scheduleBotSolve();
+        }, delay);
+        activeTimers.push(tid);
+      };
+      scheduleBotSolve();
+    }
+
+    function nextDuelProblem() {
+      duelState.currentProblem = generateMathProblem(profile.elo);
+      duelState.typed = '';
+      duelState.problemStartTime = performance.now();
+      document.getElementById('duel-op-tag').textContent = duelState.currentProblem.label;
+      document.getElementById('duel-question').textContent = duelState.currentProblem.text;
+      document.getElementById('duel-input-display').textContent = '?';
+    }
+
+    function updateDuelTugBar() {
+      const total = duelState.p1Score + duelState.botScore;
+      const pct = total === 0 ? 50 : Math.max(12, Math.min(88, Math.round((duelState.p1Score / total) * 100)));
+      document.getElementById('duel-tug-bar').style.width = `${pct}%`;
+    }
+
+    function useDuelPowerup(type) {
+      if (!duelState || duelState.timeLeft <= 0 || !duelState.powerups[type]) return;
+      duelState.powerups[type] = false;
+      const btn = document.getElementById(`pwr-${type}`);
+      btn.disabled = true;
+      btn.classList.add('opacity-40', 'cursor-not-allowed');
+
+      if (type === 'freeze') {
+        duelState.botFrozenUntil = performance.now() + 6000;
+        document.getElementById('duel-freeze-label').textContent = '❄️ BOT FROZEN';
+        showToast('Opponent frozen for 6 seconds!');
+      } else if (type === 'double') {
+        duelState.doublePointsUntil = performance.now() + 10000;
+        document.getElementById('duel-mult-badge').classList.remove('hidden');
+        showToast('2× Points Frenzy active for 10s!');
+      } else if (type === 'skip') {
+        const pts = performance.now() < duelState.doublePointsUntil ? 2 : 1;
+        duelState.p1Score += pts;
+        document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+        updateDuelTugBar();
+        showToast(`Auto-Solved! +${pts} pt`);
+        nextDuelProblem();
+      }
+    }
+
+    function duelKey(k) {
+      if (!duelState || duelState.timeLeft <= 0) return;
+      if (k === 'C') {
+        duelState.typed = '';
+      } else if (k === 'DEL') {
+        duelState.typed = duelState.typed.slice(0, -1);
+      } else if (duelState.typed.length < 5) {
+        duelState.typed += k;
+      }
+
+      document.getElementById('duel-input-display').textContent = duelState.typed || '?';
+
+      const target = duelState.currentProblem.answer;
+      if (duelState.typed === target) {
+        const reactionMs = performance.now() - duelState.problemStartTime;
+        duelState.reactionSamples.push(reactionMs);
+        const isDouble = performance.now() < duelState.doublePointsUntil;
+        duelState.streak++;
+        const streakBonus = duelState.streak >= 5 ? 1 : 0;
+        const ptsEarned = (isDouble ? 2 : 1) + streakBonus;
+
+        duelState.p1Score += ptsEarned;
+        duelState.maxStreak = Math.max(duelState.maxStreak, duelState.streak);
+
+        document.getElementById('duel-p1-score').textContent = duelState.p1Score;
+        document.getElementById('duel-streak-badge').textContent = duelState.streak >= 5
+          ? `🔥 Streak: ${duelState.streak} (+1)`
+          : `Streak: ${duelState.streak}`;
+        updateDuelTugBar();
+        recordSolvedProblem(duelState.currentProblem.op, reactionMs);
+        nextDuelProblem();
+      } else if (duelState.typed.length >= target.length) {
+        duelState.streak = 0;
+        document.getElementById('duel-streak-badge').textContent = 'Streak: 0';
+        const card = document.getElementById('duel-card');
+        card.classList.add('animate-shake');
+        setTimeout(() => card.classList.remove('animate-shake'), 260);
+        duelState.typed = '';
+        document.getElementById('duel-input-display').textContent = '?';
+      }
+    }
+
+    function finishDuelMatch() {
+      clearAllTimers();
+      const won = duelState.p1Score > duelState.botScore;
+      const tie = duelState.p1Score === duelState.botScore;
+      const eloDelta = won ? 18 : (tie ? 2 : -12);
+
+      profile.elo = Math.max(100, profile.elo + eloDelta);
+      if (won) profile.duelWins++;
+      else if (!tie) profile.duelLosses++;
+      saveLocalProfile();
+
+      const avgSec = duelState.reactionSamples.length
+        ? (duelState.reactionSamples.reduce((a, b) => a + b, 0) / duelState.reactionSamples.length / 1000).toFixed(2) + 's'
+        : '—';
+
+      showResultModal({
+        badge: won ? 'Victory' : (tie ? 'Draw' : 'Defeat'),
+        title: `${duelState.p1Score} — ${duelState.botScore}`,
+        subtitle: won ? `You defeated ${duelState.botName}!` : `${duelState.botName} edged ahead.`,
+        stat1Val: eloDelta >= 0 ? `+${eloDelta}` : `${eloDelta}`,
+        stat1Lbl: 'Elo Change',
+        stat2Val: avgSec,
+        stat2Lbl: 'Avg Speed',
+        onAgain: startDuel
+      });
+    }
+
+    /**
+     * ============================================================================
+     * MODE 2: LOCAL 2-PLAYER SPLIT-SCREEN DUEL
+     * ============================================================================
+     */
+    let splitState = null;
+
+    function startSplitScreen() {
+      navigateTo('split');
+      splitState = {
+        timeLeft: 45,
+        p1: { score: 0, typed: '', prob: generateMathProblem(1200) },
+        p2: { score: 0, typed: '', prob: generateMathProblem(1200) }
+      };
+      renderSplitUI();
+
+      const timer = setInterval(() => {
+        splitState.timeLeft--;
+        document.getElementById('split-timer').textContent = `${splitState.timeLeft}s`;
+        if (splitState.timeLeft <= 0) {
+          clearAllTimers();
+          const s1 = splitState.p1.score;
+          const s2 = splitState.p2.score;
+          const winner = s1 > s2 ? 'Player 1 Wins!' : (s2 > s1 ? 'Player 2 Wins!' : 'Tie Game!');
+          showResultModal({
+            badge: '2P Split-Screen',
+            title: winner,
+            subtitle: `Player 1 (${s1}) vs Player 2 (${s2})`,
+            stat1Val: `${s1}`,
+            stat1Lbl: 'Player 1 Score',
+            stat2Val: `${s2}`,
+            stat2Lbl: 'Player 2 Score',
+            onAgain: startSplitScreen
+          });
+        }
+      }, 1000);
+      activeTimers.push(timer);
+    }
+
+    function renderSplitUI() {
+      document.getElementById('split-p1-score').textContent = splitState.p1.score;
+      document.getElementById('split-p1-q').textContent = splitState.p1.prob.text;
+      document.getElementById('split-p1-in').textContent = splitState.p1.typed || '?';
+
+      document.getElementById('split-p2-score').textContent = splitState.p2.score;
+      document.getElementById('split-p2-q').textContent = splitState.p2.prob.text;
+      document.getElementById('split-p2-in').textContent = splitState.p2.typed || '?';
+    }
+
+    function splitKey(playerNum, k) {
+      if (!splitState || splitState.timeLeft <= 0) return;
+      const p = playerNum === 1 ? splitState.p1 : splitState.p2;
+      if (k === 'C') p.typed = '';
+      else if (k === 'DEL') p.typed = p.typed.slice(0, -1);
+      else if (p.typed.length < 4) p.typed += k;
+
+      if (p.typed === p.prob.answer) {
+        p.score++;
+        p.typed = '';
+        p.prob = generateMathProblem(1200);
+        recordSolvedProblem(p.prob.op, 2000);
+      } else if (p.typed.length >= p.prob.answer.length) {
+        p.typed = '';
+      }
+      renderSplitUI();
+    }
+
+    /**
+     * ============================================================================
+     * MODE 3: CROSS-MATH EQUATION GRID PUZZLE
+     * ============================================================================
+     */
+    let cmState = null;
+
+    function startCrossMath(diff = 'medium') {
+      navigateTo('cross');
+      ['easy', 'medium', 'hard'].forEach(d => {
+        const btn = document.getElementById(`cm-diff-${d}`);
+        btn.className = d === diff
+          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-neutral-800';
+      });
+
+      const range = diff === 'easy' ? 9 : (diff === 'medium' ? 15 : 25);
+      const a = 2 + Math.floor(Math.random() * range);
+      const b = 2 + Math.floor(Math.random() * range);
+      const c = 2 + Math.floor(Math.random() * range);
+      const d = 2 + Math.floor(Math.random() * range);
+
+      const r1 = a + b;
+      const r2 = c + d;
+      const c1 = a + c;
+      const c2 = b + d;
+
+      const cells = [
+        { type: 'slot', solution: a, val: null },
+        { type: 'op', val: '+' },
+        { type: 'slot', solution: b, val: null },
+        { type: 'op', val: '=' },
+        { type: 'fixed', val: r1 },
+
+        { type: 'op', val: '+' },
+        { type: 'blank' },
+        { type: 'op', val: '+' },
+        { type: 'blank' },
+        { type: 'blank' },
+
+        { type: 'slot', solution: c, val: null },
+        { type: 'op', val: '+' },
+        { type: 'slot', solution: d, val: null },
+        { type: 'op', val: '=' },
+        { type: 'fixed', val: r2 },
+
+        { type: 'op', val: '=' },
+        { type: 'blank' },
+        { type: 'op', val: '=' },
+        { type: 'blank' },
+        { type: 'blank' },
+
+        { type: 'fixed', val: c1 },
+        { type: 'blank' },
+        { type: 'fixed', val: c2 },
+        { type: 'blank' },
+        { type: 'blank' }
+      ];
+
+      const bankNums = [a, b, c, d].sort(() => Math.random() - 0.5);
+      cmState = {
+        diff,
+        cells,
+        bank: bankNums.map((num, i) => ({ id: i, num, used: false })),
+        selectedSlot: 0,
+        elapsedSec: 0
+      };
+
+      renderCrossMath();
+
+      const timer = setInterval(() => {
+        cmState.elapsedSec++;
+        const mins = String(Math.floor(cmState.elapsedSec / 60)).padStart(2, '0');
+        const secs = String(cmState.elapsedSec % 60).padStart(2, '0');
+        document.getElementById('cm-timer').textContent = `${mins}:${secs}`;
+      }, 1000);
+      activeTimers.push(timer);
+    }
+
+    function renderCrossMath() {
+      const gridEl = document.getElementById('cm-grid');
+      gridEl.innerHTML = '';
+
+      cmState.cells.forEach((cell, idx) => {
+        const div = document.createElement('div');
+        if (cell.type === 'blank') {
+          div.className = 'aspect-square rounded-xl bg-slate-100/70 dark:bg-neutral-800/50';
+        } else if (cell.type === 'op') {
+          div.className = 'aspect-square flex items-center justify-center font-mono text-lg font-black text-emerald-700 dark:text-emerald-400';
+          div.textContent = cell.val;
+        } else if (cell.type === 'fixed') {
+          div.className = 'aspect-square rounded-xl bg-emerald-100/80 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center font-mono text-base font-extrabold text-emerald-900 dark:text-emerald-200';
+          div.textContent = cell.val;
+        } else {
+          const isSelected = cmState.selectedSlot === idx;
+          div.className = `aspect-square rounded-xl border-2 flex items-center justify-center font-mono text-lg font-black cursor-pointer transition ${
+            isSelected
+              ? 'border-emerald-600 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 shadow-xs'
+              : 'border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-900 dark:text-white hover:border-emerald-400'
+          }`;
+          div.textContent = cell.val !== null ? cell.val : '';
+          div.onclick = () => {
+            if (cell.val !== null) {
+              const usedTile = cmState.bank.find(t => t.used && t.num === cell.val);
+              if (usedTile) usedTile.used = false;
+              cell.val = null;
+            }
+            cmState.selectedSlot = idx;
+            renderCrossMath();
+          };
+        }
+        gridEl.appendChild(div);
+      });
+
+      const bankEl = document.getElementById('cm-bank');
+      bankEl.innerHTML = '';
+      cmState.bank.forEach(tile => {
+        const btn = document.createElement('button');
+        btn.disabled = tile.used;
+        btn.className = tile.used
+          ? 'w-12 h-12 rounded-xl bg-slate-100 dark:bg-neutral-800 text-slate-300 dark:text-neutral-600 font-mono text-lg font-bold cursor-not-allowed'
+          : 'w-12 h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-lg font-black shadow-xs transition';
+        btn.textContent = tile.num;
+        btn.onclick = () => placeCrossMathTile(tile);
+        bankEl.appendChild(btn);
+      });
+    }
+
+    function placeCrossMathTile(tile) {
+      if (!cmState || tile.used) return;
+      let targetIdx = cmState.selectedSlot;
+      if (targetIdx === null || cmState.cells[targetIdx]?.type !== 'slot') {
+        targetIdx = cmState.cells.findIndex(c => c.type === 'slot' && c.val === null);
+      }
+      if (targetIdx === -1) return;
+
+      const cell = cmState.cells[targetIdx];
+      if (cell.val !== null) {
+        const prevTile = cmState.bank.find(t => t.used && t.num === cell.val);
+        if (prevTile) prevTile.used = false;
+      }
+
+      cell.val = tile.num;
+      tile.used = true;
+
+      const nextEmpty = cmState.cells.findIndex(c => c.type === 'slot' && c.val === null);
+      cmState.selectedSlot = nextEmpty !== -1 ? nextEmpty : null;
+      renderCrossMath();
+
+      if (nextEmpty === -1) {
+        checkCrossMathWin();
+      }
+    }
+
+    function giveCrossMathHint() {
+      if (!cmState) return;
+      const slotIdx = cmState.cells.findIndex(c => c.type === 'slot' && c.val !== c.solution);
+      if (slotIdx === -1) return;
+      const cell = cmState.cells[slotIdx];
+      if (cell.val !== null) {
+        const oldTile = cmState.bank.find(t => t.used && t.num === cell.val);
+        if (oldTile) oldTile.used = false;
+      }
+      const neededTile = cmState.bank.find(t => !t.used && t.num === cell.solution) || cmState.bank.find(t => t.num === cell.solution);
+      if (neededTile) {
+        if (neededTile.used) {
+          const otherCell = cmState.cells.find(c => c.type === 'slot' && c.val === neededTile.num);
+          if (otherCell) otherCell.val = null;
+        }
+        neededTile.used = true;
+      }
+      cell.val = cell.solution;
+      renderCrossMath();
+      if (cmState.cells.every(c => c.type !== 'slot' || c.val !== null)) {
+        checkCrossMathWin();
+      }
+    }
+
+    function checkCrossMathWin() {
+      const allCorrect = cmState.cells.every(c => c.type !== 'slot' || c.val === c.solution);
+      if (allCorrect) {
+        clearAllTimers();
+        recordSolvedProblem('ADD', cmState.elapsedSec * 1000);
+        showResultModal({
+          badge: 'Puzzle Solved',
+          title: 'Cross-Math Complete!',
+          subtitle: `Solved on ${cmState.diff.toUpperCase()} difficulty.`,
+          stat1Val: `${cmState.elapsedSec}s`,
+          stat1Lbl: 'Time Taken',
+          stat2Val: '+1',
+          stat2Lbl: 'Daily Goal',
+          onAgain: () => startCrossMath(cmState.diff)
+        });
+      } else {
+        showToast('Equations do not balance yet — tap a tile to adjust.');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * MODE 4: EQUATION 24 RUSH
+     * ============================================================================
+     */
+    const EQ24_DECKS = [
+      { nums: [8, 3, 8, 3], hint: '8 ÷ (3 − 8 ÷ 3) = 24' },
+      { nums: [6, 6, 6, 6], hint: '6 + 6 + 6 + 6 = 24' },
+      { nums: [4, 7, 8, 2], hint: '(7 − 4) × 8 × (2 ÷ 2) → (8 − 2) × 4 = 24 (use 7−4=3, 3×8=24)' },
+      { nums: [3, 3, 7, 7], hint: '(3 + 3 ÷ 7) × 7 = 24' },
+      { nums: [2, 3, 4, 6], hint: '4 × 6 × (3 − 2) = 24' },
+      { nums: [1, 5, 5, 5], hint: '5 × (5 − 1 ÷ 5) = 24' },
+      { nums: [4, 4, 10, 10], hint: '(10 × 10 − 4) ÷ 4 = 24' },
+      { nums: [2, 5, 6, 8], hint: '(5 − 2) × 8 = 24 (or 6 × (8 − 5 + 2 − 1))' }
+    ];
+    let eq24State = null;
+
+    function startEq24() {
+      navigateTo('eq24');
+      eq24State = {
+        solved: 0,
+        timeLeft: 45,
+        handIdx: 0,
+        cards: [],
+        initialNums: [],
+        selectedIdx: null,
+        selectedOp: null,
+        hint: ''
+      };
+      document.getElementById('eq24-solved').textContent = '0';
+      document.getElementById('eq24-timer').textContent = '45s';
+      nextEq24Hand();
+
+      const timer = setInterval(() => {
+        eq24State.timeLeft--;
+        document.getElementById('eq24-timer').textContent = `${eq24State.timeLeft}s`;
+        if (eq24State.timeLeft <= 0) {
+          clearAllTimers();
+          showResultModal({
+            badge: 'Time Up',
+            title: `${eq24State.solved} Hands Solved`,
+            subtitle: 'Equation 24 Rush complete!',
+            stat1Val: `${eq24State.solved}`,
+            stat1Lbl: 'Hands Cleared',
+            stat2Val: `+${eq24State.solved * 5}`,
+            stat2Lbl: 'Rating XP',
+            onAgain: startEq24
+          });
+        }
+      }, 1000);
+      activeTimers.push(timer);
+    }
+
+    function nextEq24Hand() {
+      const deck = EQ24_DECKS[Math.floor(Math.random() * EQ24_DECKS.length)];
+      eq24State.initialNums = [...deck.nums];
+      eq24State.hint = deck.hint;
+      document.getElementById('eq24-hint-text').classList.add('hidden');
+      resetEq24Hand();
+    }
+
+    function resetEq24Hand() {
+      eq24State.cards = eq24State.initialNums.map(val => ({ val }));
+      eq24State.selectedIdx = null;
+      eq24State.selectedOp = null;
+      renderEq24();
+    }
+
+    function showEq24Hint() {
+      const el = document.getElementById('eq24-hint-text');
+      el.textContent = `Solution: ${eq24State.hint}`;
+      el.classList.remove('hidden');
+    }
+
+    function selectEq24Op(op) {
+      if (eq24State.selectedIdx === null) {
+        showToast('Pick a number card first');
+        return;
+      }
+      eq24State.selectedOp = op;
+      renderEq24();
+    }
+
+    function clickEq24Card(idx) {
+      if (eq24State.selectedIdx === null) {
+        eq24State.selectedIdx = idx;
+        renderEq24();
+        return;
+      }
+      if (eq24State.selectedIdx === idx) {
+        eq24State.selectedIdx = null;
+        eq24State.selectedOp = null;
+        renderEq24();
+        return;
+      }
+      if (!eq24State.selectedOp) {
+        eq24State.selectedIdx = idx;
+        renderEq24();
+        return;
+      }
+
+      const a = eq24State.cards[eq24State.selectedIdx].val;
+      const b = eq24State.cards[idx].val;
+      const op = eq24State.selectedOp;
+      if (op === '/' && Math.abs(b) < 1e-9) {
+        showToast('Cannot divide by zero');
+        return;
+      }
+
+      const res = op === '+' ? a + b : (op === '-' ? a - b : (op === '*' ? a * b : a / b));
+      const nextCards = eq24State.cards.filter((_, i) => i !== eq24State.selectedIdx && i !== idx);
+      nextCards.push({ val: res });
+
+      eq24State.cards = nextCards;
+      eq24State.selectedIdx = nextCards.length - 1;
+      eq24State.selectedOp = null;
+      renderEq24();
+
+      if (nextCards.length === 1) {
+        if (Math.abs(nextCards[0].val - 24) < 1e-6) {
+          eq24State.solved++;
+          eq24State.timeLeft += 8;
+          document.getElementById('eq24-solved').textContent = eq24State.solved;
+          recordSolvedProblem('MUL', 3500);
+          showToast('24! +8s bonus time');
+          setTimeout(nextEq24Hand, 400);
+        } else {
+          showToast(`Got ${Number(nextCards[0].val.toFixed(2))} — resetting cards`);
+          setTimeout(resetEq24Hand, 650);
+        }
+      }
+    }
+
+    function renderEq24() {
+      ['+', '-', '*', '/'].forEach(op => {
+        const btn = document.getElementById(`op-btn-${op}`);
+        btn.className = eq24State.selectedOp === op
+          ? 'w-12 h-12 rounded-2xl bg-emerald-600 text-white font-mono text-xl font-black shadow-xs'
+          : 'w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-neutral-800 border border-emerald-200 dark:border-neutral-700 text-slate-900 dark:text-white font-mono text-xl font-black hover:border-emerald-500 transition';
+      });
+
+      const box = document.getElementById('eq24-cards');
+      box.innerHTML = '';
+      eq24State.cards.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        const isSel = eq24State.selectedIdx === idx;
+        btn.className = isSel
+          ? 'h-20 rounded-2xl bg-emerald-600 text-white font-mono text-2xl font-black shadow-md scale-105 transition'
+          : 'h-20 rounded-2xl bg-emerald-50/70 dark:bg-neutral-800 border-2 border-emerald-300 dark:border-emerald-700 hover:border-emerald-500 font-mono text-2xl font-black text-slate-900 dark:text-white transition';
+        btn.textContent = Number.isInteger(c.val) ? c.val : c.val.toFixed(2);
+        btn.onclick = () => clickEq24Card(idx);
+        box.appendChild(btn);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * MODE 5: MEMORY MATRIX FLASH GRID
+     * ============================================================================
+     */
+    let memState = null;
+
+    function startMemoryMatrix() {
+      navigateTo('memory');
+      memState = {
+        level: 1,
+        lives: 3,
+        nextExpected: 1,
+        maxNum: 4,
+        hiddenPhase: false,
+        cells: []
+      };
+      setupMemoryRound();
+    }
+
+    function setupMemoryRound() {
+      clearAllTimers();
+      const count = Math.min(9, 3 + memState.level);
+      memState.maxNum = count;
+      memState.nextExpected = 1;
+      memState.hiddenPhase = false;
+
+      document.getElementById('mem-level').textContent = memState.level;
+      document.getElementById('mem-lives').textContent = memState.lives;
+      document.getElementById('mem-status').textContent = 'Memorize the positions...';
+
+      const positions = Array.from({ length: 9 }, (_, i) => i).sort(() => Math.random() - 0.5).slice(0, count);
+      memState.cells = Array.from({ length: 9 }, () => ({ num: null, revealed: false }));
+      positions.forEach((pos, i) => {
+        memState.cells[pos].num = i + 1;
+      });
+
+      renderMemoryGrid();
+
+      const flashDelay = Math.max(950, 1900 - memState.level * 120);
+      const t = setTimeout(() => {
+        memState.hiddenPhase = true;
+        document.getElementById('mem-status').textContent = 'Tap tiles in ascending order (1 → ' + count + ')';
+        renderMemoryGrid();
+      }, flashDelay);
+      activeTimers.push(t);
+    }
+
+    function renderMemoryGrid() {
+      const gridEl = document.getElementById('mem-grid');
+      gridEl.innerHTML = '';
+      memState.cells.forEach((cell, idx) => {
+        const btn = document.createElement('button');
+        const showNum = (!memState.hiddenPhase && cell.num !== null) || cell.revealed;
+        btn.className = cell.revealed
+          ? 'aspect-square rounded-2xl bg-emerald-600 text-white font-mono text-2xl font-black shadow-xs'
+          : (showNum
+              ? 'aspect-square rounded-2xl bg-emerald-100 dark:bg-emerald-950 border-2 border-emerald-400 dark:border-emerald-600 text-emerald-900 dark:text-emerald-200 font-mono text-2xl font-black'
+              : 'aspect-square rounded-2xl bg-slate-100 dark:bg-neutral-800 hover:bg-emerald-50 dark:hover:bg-neutral-700 border border-slate-200 dark:border-neutral-700 text-slate-900 dark:text-white font-mono text-2xl font-black transition');
+        btn.textContent = showNum ? cell.num : '';
+        btn.onclick = () => clickMemoryTile(idx);
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function clickMemoryTile(idx) {
+      if (!memState || !memState.hiddenPhase) return;
+      const cell = memState.cells[idx];
+      if (cell.revealed) return;
+
+      if (cell.num === memState.nextExpected) {
+        cell.revealed = true;
+        memState.nextExpected++;
+        renderMemoryGrid();
+
+        if (memState.nextExpected > memState.maxNum) {
+          recordSolvedProblem('ADD', 2500);
+          memState.level++;
+          showToast(`Level ${memState.level - 1} cleared!`);
+          const t = setTimeout(setupMemoryRound, 500);
+          activeTimers.push(t);
+        }
+      } else {
+        memState.lives--;
+        document.getElementById('mem-lives').textContent = memState.lives;
+        if (memState.lives <= 0) {
+          showResultModal({
+            badge: 'Memory Matrix',
+            title: `Reached Level ${memState.level}`,
+            subtitle: 'Out of lives — great focus workout!',
+            stat1Val: `Lvl ${memState.level}`,
+            stat1Lbl: 'Peak Level',
+            stat2Val: `${memState.maxNum}`,
+            stat2Lbl: 'Grid Span',
+            onAgain: startMemoryMatrix
+          });
+        } else {
+          showToast('Wrong tile! Watch closely again...');
+          const t = setTimeout(setupMemoryRound, 550);
+          activeTimers.push(t);
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * ANALYTICS & LEADERBOARD
+     * ============================================================================
+     */
+    function renderAnalyticsAndLeaderboard() {
+      const barsEl = document.getElementById('analytics-bars');
+      barsEl.innerHTML = '';
+      const labels = {
+        ADD: 'Addition (+)',
+        SUB: 'Subtraction (−)',
+        MUL: 'Multiplication (×)',
+        DIV: 'Division (÷)',
+        PCT: 'Percentages (%)'
+      };
+
+      Object.keys(labels).forEach(op => {
+        const stat = profile.opStats[op] || { count: 0, totalMs: 0 };
+        const avgSec = stat.count > 0 ? (stat.totalMs / stat.count / 1000) : 0;
+        const speedPct = stat.count > 0 ? Math.max(15, Math.min(100, Math.round(100 - avgSec * 14))) : 0;
+
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span class="text-slate-800 dark:text-slate-200">${labels[op]}</span>
+            <span class="font-mono text-emerald-700 dark:text-emerald-400">${stat.count > 0 ? avgSec.toFixed(2) + 's avg (' + stat.count + ')' : 'No data yet'}</span>
+          </div>
+          <div class="w-full h-2.5 bg-emerald-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-600 rounded-full" style="width: ${speedPct}%"></div>
+          </div>
+        `;
+        barsEl.appendChild(row);
+      });
+
+      const listEl = document.getElementById('leaderboard-list');
+      const selfEntry = {
+        displayName: `${profile.displayName} (You)`,
+        elo: profile.elo,
+        duelWins: profile.duelWins,
+        isSelf: true
+      };
+      const combined = [...BOT_LEADERBOARD, selfEntry].sort((a, b) => b.elo - a.elo);
+
+      listEl.innerHTML = '';
+      combined.forEach((entry, idx) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between py-3 px-2 rounded-xl ${entry.isSelf ? 'bg-emerald-50/90 dark:bg-emerald-950/50 font-extrabold' : ''}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-6 font-mono text-xs font-black text-slate-400">#${idx + 1}</span>
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${entry.displayName}</div>
+              <div class="text-[11px] text-slate-400">${getEloDivision(entry.elo)} • ${entry.duelWins} Wins</div>
+            </div>
+          </div>
+          <span class="font-mono text-sm font-black text-emerald-700 dark:text-emerald-400">${entry.elo}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * RESULT MODAL & KEYBOARD SUPPORT
+     * ============================================================================
+     */
+    function showResultModal({ badge, title, subtitle, stat1Val, stat1Lbl, stat2Val, stat2Lbl, onAgain }) {
+      document.getElementById('res-badge').textContent = badge;
+      document.getElementById('res-title').textContent = title;
+      document.getElementById('res-subtitle').textContent = subtitle;
+      document.getElementById('res-stat-1-val').textContent = stat1Val;
+      document.getElementById('res-stat-1-lbl').textContent = stat1Lbl;
+      document.getElementById('res-stat-2-val').textContent = stat2Val;
+      document.getElementById('res-stat-2-lbl').textContent = stat2Lbl;
+
+      const againBtn = document.getElementById('res-again-btn');
+      againBtn.onclick = () => {
+        document.getElementById('result-modal').classList.add('hidden');
+        if (onAgain) onAgain();
+      };
+
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    function closeResultAndHub() {
+      document.getElementById('result-modal').classList.add('hidden');
+      navigateTo('hub');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (!document.getElementById('view-duel').classList.contains('hidden')) {
+        if (e.key >= '0' && e.key <= '9') duelKey(e.key);
+        else if (e.key === 'Backspace') duelKey('DEL');
+        else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') duelKey('C');
+      }
+    });
+
+    window.onload = function () {
+      applyTheme(profile.theme || 'white');
+      refreshDashboardUI();
+      if (!profile.isGoogleSignedIn || !profile.deviceType) {
+        openGooglePicker();
+      }
+    };
+  </script>
+</body>
+</html>
